@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -85,11 +85,11 @@ export default defineConfig({
         
         // 添加：清理 vite.svg 缓存
         skipWaiting: true,
-        clientsClaim: true,
-        
-        // 添加：排除不需要缓存的文件
-        exclude: [/vite\.svg$/, /\.map$/]
+        clientsClaim: true
       },
+      
+      // 关键修复：exclude 应该在这里，而不是在 workbox 里面
+      exclude: [/vite\.svg$/, /\.map$/],
       
       // 添加：开发模式配置
       devOptions: {
