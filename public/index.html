@@ -9,6 +9,9 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     
+    <!-- SVG 图标（用于现代浏览器） -->
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    
     <!-- Apple iOS 配置 -->
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -16,52 +19,187 @@
     <link rel="apple-touch-icon" sizes="152x152" href="/icon-192.png">
     <link rel="apple-touch-icon" sizes="120x120" href="/icon-192.png">
     
-    <!-- Apple 启动画面（深色主题） -->
+    <!-- Apple 启动画面配置 -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="CryptoRank">
-    
-    <!-- Apple 启动图片（可选） -->
     <link rel="apple-touch-startup-image" href="/apple-touch-icon.png">
     
-    <!-- PWA 配置 -->
+    <!-- PWA 清单 -->
     <link rel="manifest" href="/manifest.json">
     
-    <!-- 视口配置 -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <!-- 视口配置（针对移动设备优化） -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     
-    <!-- 主题和元数据 -->
+    <!-- 应用标题和描述 -->
     <title>加密货币市场分析器</title>
+    <meta name="description" content="实时加密货币市场排名与分析 - 专业PWA应用">
+    
+    <!-- 主题颜色配置 -->
     <meta name="theme-color" content="#16213e" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0a0a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="实时加密货币市场排名与分析">
     
-    <!-- iOS Safari 标签颜色 -->
+    <!-- iOS Safari 状态栏颜色 -->
     <meta name="apple-mobile-web-app-status-bar-style" content="#16213e">
     
-    <!-- Microsoft Tile -->
+    <!-- Microsoft Edge/Windows 磁贴配置 -->
     <meta name="msapplication-TileColor" content="#16213e">
     <meta name="msapplication-TileImage" content="/icon-144.png">
-    <meta name="msapplication-config" content="/browserconfig.xml">
+    
+    <!-- 移动端浏览器主题色 -->
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- 防止电话号码被识别 -->
+    <meta name="format-detection" content="telephone=no">
+    
+    <!-- 防止邮箱被识别 -->
+    <meta name="format-detection" content="email=no">
+    
+    <!-- 防止地址被识别 -->
+    <meta name="format-detection" content="address=no">
+    
+    <!-- 允许全屏模式 -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    
+    <!-- 预加载关键资源 -->
+    <link rel="preload" href="/icon-512.png" as="image" type="image/png">
+    <link rel="preload" href="/src/main.jsx" as="script">
+    
+    <!-- Open Graph 社交媒体分享 -->
+    <meta property="og:title" content="加密货币市场分析器">
+    <meta property="og:description" content="实时加密货币市场排名与分析">
+    <meta property="og:image" content="/icon-512.png">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zhaohui116288.github.io/crypto-pwa/">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="加密货币市场分析器">
+    <meta name="twitter:description" content="实时加密货币市场排名与分析">
+    <meta name="twitter:image" content="/icon-512.png">
   </head>
   <body>
+    <!-- React 应用根节点 -->
     <div id="root"></div>
+    
+    <!-- 主应用脚本 -->
     <script type="module" src="/src/main.jsx"></script>
     
     <!-- PWA Service Worker 注册 -->
     <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').then(
-            registration => {
-              console.log('ServiceWorker 注册成功: ', registration.scope);
-            },
-            err => {
-              console.log('ServiceWorker 注册失败: ', err);
-            }
-          );
+      // 只在生产环境或支持 service worker 时注册
+      if ('serviceWorker' in navigator && window.location.hostname !== 'localhost') {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/sw.js')
+            .then(function(registration) {
+              console.log('✅ ServiceWorker 注册成功，作用域: ', registration.scope);
+              
+              // 检查更新
+              registration.addEventListener('updatefound', () => {
+                const newWorker = registration.installing;
+                console.log('🔄 ServiceWorker 更新发现:', newWorker);
+                
+                newWorker.addEventListener('statechange', () => {
+                  if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                    console.log('🔄 新内容可用，请刷新页面！');
+                    // 这里可以显示更新提示
+                    if (confirm('应用有新版本可用，是否立即刷新？')) {
+                      window.location.reload();
+                    }
+                  }
+                });
+              });
+            })
+            .catch(function(error) {
+              console.log('❌ ServiceWorker 注册失败: ', error);
+            });
         });
+        
+        // 监听 service worker 消息
+        navigator.serviceWorker.addEventListener('message', event => {
+          console.log('📨 收到 ServiceWorker 消息:', event.data);
+        });
+      } else {
+        console.log('ℹ️ 开发模式或浏览器不支持 ServiceWorker');
       }
+      
+      // 离线状态检测
+      window.addEventListener('online', () => {
+        console.log('✅ 网络已恢复');
+        document.dispatchEvent(new CustomEvent('network-status', { detail: { online: true } }));
+      });
+      
+      window.addEventListener('offline', () => {
+        console.log('⚠️ 网络已断开');
+        document.dispatchEvent(new CustomEvent('network-status', { detail: { online: false } }));
+      });
+      
+      // PWA 安装提示（可选）
+      let deferredPrompt;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        // 阻止浏览器默认安装提示
+        e.preventDefault();
+        deferredPrompt = e;
+        
+        // 可以在这里显示自定义安装按钮
+        console.log('📱 可以安装PWA应用');
+        
+        // 例如：显示安装按钮
+        // showInstallPromotion();
+      });
+      
+      // 监听应用安装成功
+      window.addEventListener('appinstalled', () => {
+        console.log('🎉 PWA应用安装成功！');
+        deferredPrompt = null;
+      });
     </script>
+    
+    <!-- 全局样式和内联脚本 -->
+    <style>
+      /* 防止页面加载时的闪烁 */
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        background-color: var(--background-color, #1a1a2e);
+        color: var(--text-color, #ffffff);
+        transition: background-color 0.3s ease;
+      }
+      
+      #root {
+        min-height: 100vh;
+      }
+      
+      /* 加载动画 */
+      .app-loading {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        font-size: 1.5rem;
+        color: #666;
+      }
+      
+      /* 离线提示样式 */
+      .offline-notification {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        background: #ff6b6b;
+        color: white;
+        text-align: center;
+        padding: 10px;
+        z-index: 1000;
+        animation: slideDown 0.3s ease;
+      }
+      
+      @keyframes slideDown {
+        from { transform: translateY(-100%); }
+        to { transform: translateY(0); }
+      }
+    </style>
   </body>
 </html>

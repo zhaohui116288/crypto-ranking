@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/crypto-ranking/dev-sw.js?dev-sw', { scope: '/crypto-ranking/', type: 'classic' })
