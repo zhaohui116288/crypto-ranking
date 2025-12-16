@@ -1,4 +1,4 @@
- {
+{
   "name": "crypto-pwa",
   "private": true,
   "version": "1.0.0",
@@ -10,6 +10,7 @@
     "deploy": "npm run build && gh-pages -d dist"
   },
   "dependencies": {
+    "canvas": "^3.2.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },
